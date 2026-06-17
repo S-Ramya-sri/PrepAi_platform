@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepAI - Premium AI Interview Preparation Platform</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="Master your next technical or behavioral interview with PrepAI. Instant resume ATS checks, real-time interactive interview practice, and detailed speech disfluency analysis.">
+  <meta name="keywords"
+    content="AI interview prep, resume analyzer, ATS check, mock interview, behavioral interview, technical interview prep">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Icon Libraries (Feather Icons Webfont + Bootstrap Icons for maximum availability) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons-webfont/dist/feather-icons.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <!-- Mozilla PDF.js library for pure client-side PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Local Protocol (file://) CORS Policy Warning Overlay -->
+  <script>
+    if (window.location.protocol === "file:") {
+      document.addEventListener("DOMContentLoaded", function () {
+        var warning = document.createElement("div");
+        warning.style.position = "fixed";
+        warning.style.top = "0";
+        warning.style.left = "0";
+        warning.style.width = "100%";
+        warning.style.height = "100%";
+        warning.style.backgroundColor = "#080c14";
+        warning.style.backgroundImage = "radial-gradient(circle at center, #131a2c 0%, #080c14 100%)";
+        warning.style.color = "#f8fafc";
+        warning.style.display = "flex";
+        warning.style.flexDirection = "column";
+        warning.style.alignItems = "center";
+        warning.style.justifyContent = "center";
+        warning.style.zIndex = "999999";
+        warning.style.padding = "24px";
+        warning.style.fontFamily = "'Outfit', 'Inter', sans-serif";
+        warning.style.textAlign = "center";
+
+        warning.innerHTML = `
+          <div style="max-width: 580px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); padding: 40px; border-radius: 16px; backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); color: #f59e0b; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 24px;">⚠️</div>
+            <h2 style="font-size: 26px; margin-bottom: 12px; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Local File Access Restricted</h2>
+            <p style="color: #94a3b8; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+              Modern web browsers block modular JavaScript files (ES6 imports) when loaded directly via the <strong>file://</strong> protocol due to strict cross-origin security (CORS) policies.
+            </p>
+            <div style="text-align: left; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.06); padding: 20px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #38bdf8; margin-bottom: 24px; line-height: 1.6;">
+              <span style="color: #64748b;"># Run this in your terminal to boot the local server:</span><br>
+              <span style="color: #a855f7; font-weight: bold;">npm run dev</span><br><br>
+              <span style="color: #64748b;"># Or if Node isn't installed, launch using Python:</span><br>
+              <span style="color: #a855f7; font-weight: bold;">python -m http.server 8000</span>
+            </div>
+            <p style="color: #64748b; font-size: 13px; line-height: 1.4;">
+              After executing either command, navigate your browser to the local URL displayed (e.g. <strong>http://localhost:5173</strong> or <strong>http://localhost:8000</strong>) to preview the platform.
+            </p>
+          </div>
+        `;
+        document.body.appendChild(warning);
+      });
+    }
+  </script>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container"></div>
+
+  <!-- Unified Navigation Sidebar -->
+  <aside id="app-sidebar">
+    <div class="sidebar-logo">
+      <i class="feather-zap"></i>
+      <span>PrepAI</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-link active" id="nav-dashboard">
+        <i class="feather-grid"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#resume" class="nav-link" id="nav-resume">
+        <i class="feather-file-text"></i>
+        <span>Resume Analyzer</span>
+      </a>
+      <a href="#practice" class="nav-link" id="nav-practice">
+        <i class="feather-mic"></i>
+        <span>Interview Simulator</span>
+      </a>
+      <a href="#feedback" class="nav-link" id="nav-feedback">
+        <i class="feather-award"></i>
+        <span>Feedback Analytics</span>
+      </a>
+      <a href="#profile" class="nav-link" id="nav-profile">
+        <i class="feather-user"></i>
+        <span>User Profile</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile-widget glass-card">
+        <div class="user-avatar" id="user-avatar-initials">JD</div>
+        <div class="user-info">
+          <h4 class="user-name" id="user-display-name">John Doe</h4>
+          <span class="user-role" id="user-role-title">Frontend Engineer</span>
+        </div>
+        <a href="#logout" id="logout-btn" class="icon-btn" title="Logout">
+          <i class="feather-log-out"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Container Panel -->
+  <div id="app-container">
+
+    <!-- Unified Top Header bar -->
+    <header id="app-header">
+      <div class="header-left">
+        <button id="mobile-menu-toggle" aria-label="Open navigation drawer">
+          <i class="feather-menu"></i>
+        </button>
+        <span class="view-subtitle font-outfit" id="header-platform-tag">AI-Powered Interview Coach</span>
+      </div>
+      <div class="header-right">
+        <span class="status-badge success"><i class="feather-shield"></i> Sandbox Session</span>
+      </div>
+    </header>
+
+    <!-- Dynamic Router Main Display Area -->
+    <main id="app-main">
+
+      <!-- View 1: Auth (Login & Register) -->
+      <section id="view-login" class="auth-wrapper hidden">
+        <div class="auth-container glass-card">
+          <div class="auth-logo">
+            <i class="feather-zap"></i>
+            <h2>PrepAI Coach</h2>
+            <p>Elevate your interviewing skills using responsive AI feedback</p>
+          </div>
+
+          <!-- Tab A: Login Panel -->
+          <div id="auth-login-card">
+            <form id="login-form">
+              <div class="form-group">
+                <label class="form-label" for="login-username">Username</label>
+                <input type="text" id="login-username" class="form-control" placeholder="johndoe" required
+                  autocomplete="username">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="login-password">Password</label>
+                <input type="password" id="login-password" class="form-control" placeholder="••••••••" required
+                  autocomplete="current-password">
+              </div>
+
+              <button type="submit" class="btn primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+              Don't have an account?
+              <a href="#" id="switch-to-register" class="auth-link">Create account</a>
+            </div>
+          </div>
+
+          <!-- Tab B: Register Panel -->
+          <div id="auth-register-card" class="hidden">
+            <form id="register-form">
+              <div class="form-group">
+                <label class="form-label" for="reg-username">Username</label>
+                <input type="text" id="reg-username" class="form-control" placeholder="choose a unique name" required
+                  autocomplete="username">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-fullname">Full Name</label>
+                <input type="text" id="reg-fullname" class="form-control" placeholder="e.g. John Doe" required
+                  autocomplete="name">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-email">Email Address</label>
+                <input type="email" id="reg-email" class="form-control" placeholder="email@example.com" required
+                  autocomplete="email">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-password">Password</label>
+                <input type="password" id="reg-password" class="form-control" placeholder="minimum 6 characters"
+                  required autocomplete="new-password">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reg-role">Target Career Track</label>
+                <select id="reg-role" class="form-control">
+                  <option value="frontend">Frontend Engineer</option>
+                  <option value="backend">Backend Engineer</option>
+                  <option value="pm">Product Manager</option>
+                  <option value="analyst">Data Analyst</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn primary" style="width: 100%; margin-top: 10px;">Sign Up</button>
+            </form>
+
+            <div class="auth-footer">
+              Already have an account?
+              <a href="#" id="switch-to-login" class="auth-link">Sign In</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Dashboard -->
+      <section id="view-dashboard" class="hidden">
+        <div class="view-title-container">
+          <h1 class="view-title font-outfit" id="dashboard-greeting">Welcome back, John!</h1>
+          <p class="view-subtitle">Monitor your progress, skill growth, and active interview readiness.</p>
+        </div>
+
+        <!-- Top Stats Row -->
+        <div class="stats-grid">
+          <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="feather-award"></i></div>
+            <div class="stat-details">
+              <div class="stat-label">Total Sessions</div>
+              <div class="stat-val" id="stat-interviews">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="feather-trending-up"></i></div>
+            <div class="stat-details">
+              <div class="stat-label">Avg. Proficiency</div>
+              <div class="stat-val" id="stat-avg-score">—</div>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="feather-clock"></i></div>
+            <div class="stat-details">
+              <div class="stat-label">Practice Hours</div>
+              <div class="stat-val" id="stat-hours">0h</div>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="feather-file-text"></i></div>
+            <div class="stat-details">
+              <div class="stat-label">ATS Health</div>
+              <div class="stat-val" id="stat-resume"><span class="status-badge alert"><i class="feather-alert-triangle"></i> Pending</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SCORE WIDGETS — 4 Radial Gauge Cards ═══ -->
+        <h3 class="dashboard-section-title" style="margin-bottom: 20px;">
+          <span><i class="feather-bar-chart-2" style="color: var(--indigo-500); margin-right: 8px;"></i>Performance Scores</span>
+          <span class="status-badge alert" style="font-size: 0.75rem;"><i class="feather-refresh-cw"></i> Latest Session Average</span>
+        </h3>
+        <div class="score-widgets-grid">
+
+          <!-- Widget 1: Resume Score -->
+          <div class="score-widget-card glass-card">
+            <div class="score-widget-header">
+              <div class="score-widget-icon" style="background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.25);">
+                <i class="feather-file-text" style="color:var(--indigo-500);"></i>
+              </div>
+              <div>
+                <div class="score-widget-label">Resume Score</div>
+                <div class="score-widget-sublabel">ATS Compatibility</div>
+              </div>
+            </div>
+            <div class="score-gauge-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                <circle id="gauge-resume" cx="60" cy="60" r="50" fill="none" stroke="var(--indigo-500)"
+                  stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                  transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1);"/>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-number" id="gauge-num-resume">—</span>
+                <span class="gauge-unit" id="gauge-unit-resume"></span>
+              </div>
+            </div>
+            <div class="score-widget-footer">
+              <span class="score-widget-badge" id="badge-resume">Not Analyzed</span>
+              <a href="#resume" class="score-widget-action">Analyze <i class="feather-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- Widget 2: Technical Score -->
+          <div class="score-widget-card glass-card">
+            <div class="score-widget-header">
+              <div class="score-widget-icon" style="background:rgba(168,85,247,0.12);border-color:rgba(168,85,247,0.25);">
+                <i class="feather-cpu" style="color:var(--purple-500);"></i>
+              </div>
+              <div>
+                <div class="score-widget-label">Technical Score</div>
+                <div class="score-widget-sublabel">Problem Solving Depth</div>
+              </div>
+            </div>
+            <div class="score-gauge-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                <circle id="gauge-technical" cx="60" cy="60" r="50" fill="none" stroke="var(--purple-500)"
+                  stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                  transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1);"/>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-number" id="gauge-num-technical">—</span>
+                <span class="gauge-unit" id="gauge-unit-technical"></span>
+              </div>
+            </div>
+            <div class="score-widget-footer">
+              <span class="score-widget-badge" id="badge-technical">No Data</span>
+              <a href="#practice" class="score-widget-action">Practice <i class="feather-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- Widget 3: HR Score -->
+          <div class="score-widget-card glass-card">
+            <div class="score-widget-header">
+              <div class="score-widget-icon" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.25);">
+                <i class="feather-users" style="color:var(--emerald-500);"></i>
+              </div>
+              <div>
+                <div class="score-widget-label">HR Score</div>
+                <div class="score-widget-sublabel">Behavioral & Cultural Fit</div>
+              </div>
+            </div>
+            <div class="score-gauge-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                <circle id="gauge-hr" cx="60" cy="60" r="50" fill="none" stroke="var(--emerald-500)"
+                  stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                  transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1);"/>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-number" id="gauge-num-hr">—</span>
+                <span class="gauge-unit" id="gauge-unit-hr"></span>
+              </div>
+            </div>
+            <div class="score-widget-footer">
+              <span class="score-widget-badge" id="badge-hr">No Data</span>
+              <a href="#practice" class="score-widget-action">Practice <i class="feather-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- Widget 4: Communication Score -->
+          <div class="score-widget-card glass-card">
+            <div class="score-widget-header">
+              <div class="score-widget-icon" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.25);">
+                <i class="feather-message-circle" style="color:var(--amber-500);"></i>
+              </div>
+              <div>
+                <div class="score-widget-label">Communication Score</div>
+                <div class="score-widget-sublabel">Clarity & Delivery Polish</div>
+              </div>
+            </div>
+            <div class="score-gauge-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                <circle id="gauge-comm" cx="60" cy="60" r="50" fill="none" stroke="var(--amber-500)"
+                  stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                  transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1);"/>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-number" id="gauge-num-comm">—</span>
+                <span class="gauge-unit" id="gauge-unit-comm"></span>
+              </div>
+            </div>
+            <div class="score-widget-footer">
+              <span class="score-widget-badge" id="badge-comm">No Data</span>
+              <a href="#practice" class="score-widget-action">Practice <i class="feather-arrow-right"></i></a>
+            </div>
+          </div>
+
+        </div><!-- /.score-widgets-grid -->
+
+        <!-- ═══ BOTTOM ROW — History + Practice Areas ═══ -->
+        <div class="dashboard-bottom-grid">
+
+          <!-- Widget 5: Interview History -->
+          <div class="dashboard-history-panel">
+            <h3 class="dashboard-section-title">
+              <span><i class="feather-clock" style="color:var(--indigo-500);margin-right:8px;"></i>Interview History</span>
+              <a href="#practice" class="btn primary btn-sm"><i class="feather-plus"></i> New Session</a>
+            </h3>
+            <div class="history-table-head">
+              <span>Role / Session</span>
+              <span>Date</span>
+              <span>Duration</span>
+              <span>Score</span>
+              <span>Type</span>
+              <span></span>
+            </div>
+            <div class="history-list" id="dashboard-history-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Widget 6: Recommended Practice Areas -->
+          <div class="dashboard-practice-panel">
+            <h3 class="dashboard-section-title">
+              <span><i class="feather-target" style="color:var(--purple-500);margin-right:8px;"></i>Recommended Areas</span>
+            </h3>
+            <div class="practice-areas-list" id="practice-areas-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div><!-- /.dashboard-bottom-grid -->
+
+      </section>
+
+      <!-- View 3: Resume Analyzer -->
+      <section id="view-resume" class="hidden">
+        <div class="view-title-container">
+          <h1 class="view-title font-outfit">Resume Optimizer (ATS Evaluator)</h1>
+          <p class="view-subtitle">Audit layout structures, identify keyword deficits, and review actionable AI
+            optimizations.</p>
+        </div>
+
+        <!-- Section A: Drag & Drop upload card -->
+        <div id="resume-upload-section" class="glass-card">
+          <div class="resume-upload-card" id="resume-drop-zone">
+            <div class="upload-icon">
+              <i class="feather-upload-cloud"></i>
+            </div>
+            <h3>Drag and drop your professional resume</h3>
+            <p>Supports PDF, DOCX, and TXT (Max 5MB)</p>
+            <input type="file" id="resume-file-input" class="hidden" accept=".pdf,.docx,.txt">
+            <button class="btn primary">Browse Local Files</button>
+          </div>
+
+          <!-- Simulated upload scanner progress bar -->
+          <div class="progress-container hidden" id="resume-upload-progress">
+            <div class="progress-bar">
+              <div class="progress-bar-fill" id="progress-bar-fill"></div>
+            </div>
+            <p id="progress-status-text">Uploading file & reading buffer...</p>
+          </div>
+        </div>
+
+        <!-- Section B: Parsed resume analysis reports -->
+        <div id="resume-analysis-results" class="hidden">
+          <div class="resume-results-grid">
+
+            <!-- Left panel: circular scoring dial & keywords list -->
+            <div class="left-panel-reports">
+              <div class="score-dial-widget glass-card" style="margin-bottom: 24px;">
+                <div class="ats-score-wrapper">
+                  <svg class="svg-score-dial" width="120" height="120">
+                    <circle class="score-bg-ring" cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.06)"
+                      stroke-width="6" />
+                    <circle id="ats-score-dial" cx="60" cy="60" r="54" fill="none" stroke="var(--emerald-500)"
+                      stroke-width="6" stroke-linecap="round" />
+                  </svg>
+                  <div class="ats-score-inner">
+                    <span id="ats-score-num">78</span>
+                    <span class="ats-score-lbl">Score</span>
+                  </div>
+                </div>
+                <h4>ATS Compatibility Rate</h4>
+                <div style="margin-top: 10px;">
+                  <span id="ats-rating-badge" class="status-badge success">Good</span>
+                </div>
+              </div>
+
+              <!-- Keyword matches gap list -->
+              <div class="keywords-section glass-card">
+                <div class="keywords-group">
+                  <h5>Identified Capabilities</h5>
+                  <div class="skills-tags-wrap" id="ats-skills-identified">
+                    <!-- Dynamic -->
+                  </div>
+                </div>
+                <div class="keywords-group" style="margin-top: 16px;">
+                  <h5>Identified Keyword Gaps</h5>
+                  <div class="skills-tags-wrap" id="ats-skills-missing">
+                    <!-- Dynamic -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right panel: bullet optimizations reviews -->
+            <div class="right-panel-critiques">
+              <div class="glass-card" style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 16px;">Structural Critique</h3>
+                <div class="form-group">
+                  <label class="form-label" style="font-weight: 600; color: var(--text-primary);">Overall Audit</label>
+                  <p id="ats-critique-text" style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.5;">
+                  </p>
+                </div>
+                <div class="form-group" style="margin-top: 16px;">
+                  <label class="form-label" style="font-weight: 600; color: var(--text-primary);">Formatting
+                    Checks</label>
+                  <p id="ats-formatting-text"
+                    style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.5;"></p>
+                </div>
+                <div style="margin-top: 24px;">
+                  <button id="reset-resume-btn" class="btn outline-rose btn-sm"><i class="feather-trash-2"></i> Delete &
+                    Re-upload</button>
+                </div>
+              </div>
+
+              <div class="glass-card">
+                <h3 style="margin-bottom: 16px;">Metric Alignment (AI Bullet Optimizer)</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;">
+                  Common resume bullet points describe tasks without presenting numeric impacts. Below are suggested
+                  metric-aligned re-writes.
+                </p>
+                <div class="bullet-revision-list" id="resume-bullet-revisions">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Interview Simulator -->
+      <section id="view-practice" class="hidden">
+        <div class="view-title-container">
+          <h1 class="view-title font-outfit">AI Interview Practice Arena</h1>
+          <p class="view-subtitle">Configure real-time simulation variables, practice text/voice responses, and receive
+            metric breakdowns.</p>
+        </div>
+
+        <!-- Form A: Session Config Panel -->
+        <div id="practice-config-card" class="glass-card">
+          <div class="practice-config-grid">
+
+            <div class="config-form-body">
+              <h3 style="margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px;">
+                Configure Simulation Settings</h3>
+
+              <div class="form-group">
+                <label class="form-label" for="practice-role">Target Role Track</label>
+                <select id="practice-role" class="form-control">
+                  <option value="frontend">Frontend Engineer</option>
+                  <option value="backend">Backend Engineer</option>
+                  <option value="pm">Product Manager</option>
+                  <option value="analyst">Data Analyst</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="practice-type">Questions Focus</label>
+                <select id="practice-type" class="form-control">
+                  <option value="mixed">Mixed (Technical & Behavioral)</option>
+                  <option value="technical">Technical Focus only</option>
+                  <option value="behavioral">Behavioral Focus only</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="practice-difficulty">Target Level</label>
+                <select id="practice-difficulty" class="form-control">
+                  <option value="Junior">Junior Level</option>
+                  <option value="Mid">Mid Level</option>
+                  <option value="Senior">Senior Level</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="practice-qcount">Interview Duration</label>
+                <select id="practice-qcount" class="form-control">
+                  <option value="3">Quick Session (3 Questions)</option>
+                  <option value="5">Standard Session (5 Questions)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Answering Method</label>
+                <div class="radio-group">
+                  <label class="radio-card">
+                    <input type="radio" name="practice-mode" value="text" checked>
+                    <div class="radio-card-custom"></div>
+                    <span>Text Response Only</span>
+                    <div class="radio-card-bg"></div>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="practice-mode" value="voice">
+                    <div class="radio-card-custom"></div>
+                    <span>Voice Simulation</span>
+                    <div class="radio-card-bg"></div>
+                  </label>
+                </div>
+              </div>
+
+              <button id="start-practice-btn" class="btn primary" style="width: 100%; margin-top: 16px;"><i
+                  class="feather-play"></i> Start Practice Session</button>
+            </div>
+
+            <div class="config-sidebar-details">
+              <h4 style="margin-bottom: 16px;">Simulation Core Protocols</h4>
+              <div class="config-help-list">
+                <div class="config-help-item">
+                  <i class="feather-check-square"></i>
+                  <div>
+                    <h5>Dynamic Question Adaptation</h5>
+                    <p>Questions automatically alter pacing and technical targets based on the difficulty tier and
+                      keywords fetched from your resume.</p>
+                  </div>
+                </div>
+                <div class="config-help-item">
+                  <i class="feather-volume-2"></i>
+                  <div>
+                    <h5>Question TTS Playback</h5>
+                    <p>Features browser Speech Synthesis capabilities reading out questions aloud to simulate live
+                      screen panel environments.</p>
+                  </div>
+                </div>
+                <div class="config-help-item">
+                  <i class="feather-mic"></i>
+                  <div>
+                    <h5>Simulated Speech-to-Text</h5>
+                    <p>The interactive audio waveform tool maps live typing speech patterns into editable text windows
+                      instantly.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Form B: Simulation Active Arena Panel -->
+        <div id="practice-arena-card" class="glass-card hidden">
+          <div class="arena-header">
+            <div>
+              <span id="practice-q-index" class="status-badge alert" style="font-weight: 700;">Question 1 of 3</span>
+              <span class="view-subtitle" id="practice-session-title" style="margin-left: 12px;">Active Session</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <!-- Progress indicator -->
+              <div class="arena-progress-bar">
+                <div class="arena-progress-fill" id="practice-progress-fill"></div>
+              </div>
+              <div class="timer-box" id="practice-timer-container">
+                <i class="feather-clock"></i>
+                <span id="practice-timer">0m 00s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Question Board -->
+          <div class="question-box glass-card">
+            <h2 id="practice-q-text" class="question-prompt font-outfit"></h2>
+
+            <!-- Voice playback wave animations -->
+            <div class="speaking-waves-wrap recording" id="speaking-visualizer" style="display:none;">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+
+            <div class="question-controls">
+              <button id="speak-question-btn" class="icon-btn" title="Read Question Aloud">
+                <i class="feather-volume-2"></i>
+              </button>
+              <button id="question-hint-btn" class="icon-btn" title="Request Answer Hint">
+                <i class="feather-help-circle"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice recorder input interface -->
+          <div id="arena-voice-recorder" class="voice-recorder-widget glass-card hidden">
+            <button id="mic-action-btn" class="mic-button">
+              <i class="feather-mic"></i>
+            </button>
+            <h5 id="mic-record-sublabel" class="mic-sublabel">Press start to transcribe your answer via voice simulator.
+            </h5>
+
+            <div class="speaking-waves-wrap recording hidden" id="voice-visual-waveform" style="margin-top: 16px;">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+
+          <!-- General text editing textarea panel -->
+          <div id="arena-text-input" class="answer-entry-card glass-card">
+            <div class="answer-header">
+              <label class="form-label" style="margin-bottom: 0;">Compose Your Answer</label>
+              <span id="answer-words-count">0 words</span>
+            </div>
+            <textarea id="answer-input-text" class="form-control" rows="6"
+              placeholder="Provide your comprehensive response here..."></textarea>
+          </div>
+
+          <!-- Global actions navigation controls -->
+          <div class="arena-footer" style="display: flex; justify-content: space-between; align-items: center;">
+            <button id="end-session-btn" class="btn outline-rose"><i class="feather-stop-circle"></i> Stop &
+              Exit</button>
+            <button id="submit-answer-btn" class="btn primary">Submit Answer <i
+                class="feather-arrow-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 5: Feedback Dashboard -->
+      <section id="view-feedback" class="hidden">
+        <div class="view-title-container">
+          <h1 class="view-title font-outfit">Detailed AI Coaching Report</h1>
+          <p class="view-subtitle">Review overall scoring vectors, identify grammatical fill deficits, and study
+            personalized optimization tracks.</p>
+        </div>
+
+        <!-- Section A: Empty state if no feedback payload is selected -->
+        <div id="feedback-empty-state" class="glass-card text-center" style="padding: 64px 32px;">
+          <div class="upload-icon"><i class="feather-award"></i></div>
+          <h3>No Coaching Feedback Active</h3>
+          <p style="margin-bottom: 24px;">Please complete a mock interview simulation or review recent sessions via your
+            primary Dashboard.</p>
+          <a href="#dashboard" class="btn primary">Go to Dashboard</a>
+        </div>
+
+        <!-- Section B: Active Feedback details card layout -->
+        <div id="feedback-active-report" class="hidden">
+          <div class="feedback-grid">
+
+            <!-- Left panel: Radial Score Gauge & specific metric tracks bars -->
+            <div class="feedback-left-summary">
+              <div class="glass-card radial-score-large" style="margin-bottom: 24px;">
+                <div class="feedback-score-ring" id="feedback-score-border">
+                  <span id="feedback-score-radial">82%</span>
+                </div>
+                <h3 id="feedback-role-title">Frontend Engineer</h3>
+                <span id="feedback-date-label" class="status-badge alert" style="margin-top: 10px;">May 30, 2026 • Mixed
+                  Session</span>
+                <span id="feedback-duration-label"
+                  style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">Duration: 14m 20s</span>
+              </div>
+
+              <!-- Skill metric ranges -->
+              <div class="glass-card">
+                <h4>Metric Scores Breakdown</h4>
+                <div class="categories-score-wrap">
+
+                  <div class="category-bar-group">
+                    <div class="category-bar-meta">
+                      <span class="category-bar-label">Technical Score</span>
+                      <span class="category-bar-score" id="bar-technical-text">88%</span>
+                    </div>
+                    <div class="category-bar">
+                      <div class="category-bar-fill" id="bar-technical-fill" style="width: 88%;"></div>
+                    </div>
+                  </div>
+
+                  <div class="category-bar-group">
+                    <div class="category-bar-meta">
+                      <span class="category-bar-label">HR Score</span>
+                      <span class="category-bar-score" id="bar-structure-text">76%</span>
+                    </div>
+                    <div class="category-bar">
+                      <div class="category-bar-fill" id="bar-structure-fill" style="width: 76%;"></div>
+                    </div>
+                  </div>
+
+                  <div class="category-bar-group">
+                    <div class="category-bar-meta">
+                      <span class="category-bar-label">Grammar Score</span>
+                      <span class="category-bar-score" id="bar-delivery-text">80%</span>
+                    </div>
+                    <div class="category-bar">
+                      <div class="category-bar-fill" id="bar-delivery-fill" style="width: 80%;"></div>
+                    </div>
+                  </div>
+
+                  <div class="category-bar-group">
+                    <div class="category-bar-meta">
+                      <span class="category-bar-label">Communication Score</span>
+                      <span class="category-bar-score" id="bar-communication-text">84%</span>
+                    </div>
+                    <div class="category-bar">
+                      <div class="category-bar-fill" id="bar-communication-fill" style="width: 84%;"></div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Interview History Widget (Coaching Dashboard panel) -->
+              <div class="glass-card" style="margin-top: 24px;">
+                <h4 style="margin-bottom: 16px;"><i class="feather-clock" style="color:var(--indigo-500);margin-right:8px;"></i>Interview History</h4>
+                <div class="feedback-history-list" id="feedback-history-list">
+                  <!-- Dynamic history items loaded here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right panel: visual spiderweb charts & annotated transcripts logs -->
+            <div class="feedback-right-details">
+
+              <!-- Polar Spider SVG widget card -->
+              <div class="glass-card"
+                style="margin-bottom: 24px; display: grid; grid-template-columns: 3fr 2fr; gap: 24px;">
+                <div class="feedback-overall-narrative">
+                  <h3 style="margin-bottom: 12px;">AI Performance Summary</h3>
+                  <p id="feedback-overall-critique"
+                    style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6;"></p>
+                </div>
+                <div class="svg-chart-widget" id="feedback-svg-chart-container">
+                  <!-- Dynamic SVG drawn here -->
+                </div>
+              </div>
+
+              <!-- Strengths vs improvements columns split -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <div class="glass-card">
+                  <h4 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"><i
+                      class="feather-check-circle text-emerald"></i> Core Strengths</h4>
+                  <ul class="analysis-list" id="feedback-strengths-list">
+                    <!-- Dynamic -->
+                  </ul>
+                </div>
+                <div class="glass-card">
+                  <h4 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"><i
+                      class="feather-arrow-up text-rose"></i> Key Improvements</h4>
+                  <ul class="analysis-list" id="feedback-improvements-list">
+                    <!-- Dynamic -->
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Interactive highlighted speech transcript review timeline -->
+              <div class="glass-card" style="margin-bottom: 24px;">
+                <h3>Interactive Transcript Critique</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;">
+                  Hover over highlighted phrases in the dialogue below. Red highlights specify verbal filters requiring
+                  elimination. Green highlights indicate excellent industry vocabulary usage.
+                </p>
+                <div class="transcript-timeline" id="feedback-transcript-timeline">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+
+              <!-- Resources cards links list -->
+              <div class="glass-card">
+                <h3>Recommended Training Resources</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">
+                  Personalized online tracks curated by the coach to strengthen targeted developmental vectors.
+                </p>
+                <div class="resources-grid" id="feedback-resources-list">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: User Profile -->
+      <section id="view-profile" class="hidden">
+        <div class="view-title-container">
+          <h1 class="view-title font-outfit">Professional Candidate Profile</h1>
+          <p class="view-subtitle">Review your parsed experience, education records, and mapped capabilities extracted
+            from your resume.</p>
+        </div>
+
+        <!-- Section A: Empty profile state warning -->
+        <div id="profile-empty-state" class="glass-card text-center" style="padding: 64px 32px; margin-bottom: 24px;">
+          <div class="upload-icon"><i class="feather-user-x"></i></div>
+          <h3>No Parsed Profile Data</h3>
+          <p style="margin-bottom: 24px;">Please upload your professional PDF resume in the Resume Analyzer module to
+            extract your credentials and build your automated profile.</p>
+          <a href="#resume" class="btn primary">Upload Resume Now</a>
+        </div>
+
+        <!-- Section B: Loaded Profile details layout -->
+        <div id="profile-active-details" class="hidden">
+
+          <!-- Banner card -->
+          <div class="glass-card profile-banner-card" style="margin-bottom: 24px;">
+            <div class="profile-banner-left">
+              <div class="profile-banner-avatar" id="prof-avatar">JD</div>
+              <div class="profile-banner-meta">
+                <h2 id="prof-name" class="font-outfit">John Doe</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; align-items: center;">
+                  <span id="prof-email" style="font-size: 0.9rem; color: var(--text-secondary);"><i
+                      class="feather-mail"></i> john.doe@example.com</span>
+                  <span style="color: var(--text-muted);">|</span>
+                  <span id="prof-role-badge" class="status-badge success"><i class="feather-briefcase"></i> Frontend
+                    Engineer</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-banner-right">
+              <div class="glass-card file-badge-widget">
+                <div
+                  style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">
+                  Active Resume</div>
+                <div id="prof-resume-name"
+                  style="font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;">
+                  <i class="feather-file-text"></i> John_Doe_Resume.pdf
+                </div>
+                <div id="prof-resume-score"
+                  style="font-size: 0.8rem; color: var(--emerald-500); margin-top: 4px; font-weight: 500;">ATS
+                  Compatibility Score: 78%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split panels grid -->
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
+
+            <!-- Left Panel: Experience Timeline & Projects Grid -->
+            <div class="profile-left-main" style="display: flex; flex-direction: column; gap: 32px;">
+
+              <!-- Work Experience timeline card -->
+              <div class="glass-card">
+                <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;"><i
+                    class="feather-briefcase text-indigo"></i> Work Experience Timeline</h3>
+
+                <div class="timeline-container" id="profile-experience-timeline">
+                  <!-- Dynamic work experience blocks drawn here -->
+                </div>
+              </div>
+
+              <!-- Personal / Professional Projects grid -->
+              <div class="glass-card">
+                <h3 style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;"><i
+                    class="feather-folder text-purple"></i> Extracted Projects</h3>
+
+                <div class="projects-deck-grid" id="profile-projects-deck">
+                  <!-- Dynamic projects layout blocks -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Panel: Mapped Skills & Education details -->
+            <div class="profile-right-sidebar" style="display: flex; flex-direction: column; gap: 32px;">
+
+              <!-- Skills tags block -->
+              <div class="glass-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;"><i
+                    class="feather-award text-emerald"></i> Extracted Capabilities</h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px; line-height: 1.4;">
+                  Skills and core systems mapped from your PDF resume structure.</p>
+                <div class="skills-tags-wrap" id="profile-skills-tags">
+                  <!-- Skills chips dynamic -->
+                </div>
+              </div>
+
+              <!-- Education card widget -->
+              <div class="glass-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px;"><i
+                    class="feather-book text-amber"></i> Educational History</h3>
+                <div class="education-block-list" id="profile-education-list">
+                  <!-- Schools list dynamic -->
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Main scripts inclusion -->
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
